@@ -1,0 +1,66 @@
+# Example: the same engine configured for a different client and category.
+# Rename to apple.yaml to activate.
+
+client_id: apple
+display_name: Apple India
+category: laptops and phones
+profile: electronics      # price per piece, variant parsing (chip / RAM / storage / colour)
+unit: pc
+
+category_words: [laptop, notebook, phone, smartphone, mobile, macbook, iphone]
+
+tracked_products:
+  - name: MacBook Air M2
+    brand: apple
+    match: [macbook air, m2]
+    exclude: [m3, m4, case, cover, sleeve, skin, protector, charger]
+  - name: iPhone 16
+    brand: apple
+    match: [iphone 16]
+    exclude: [pro, plus, case, cover, protector, glass]
+
+keywords:
+  - macbook m2
+  - macbook air
+  - iphone 16
+  - samsung galaxy s25
+
+platforms:
+  - amazon
+  - flipkart
+
+locations:
+  - name: national
+    lat: 19.0760
+    lon: 72.8777
+    pincode: "400001"
+
+own_brands:
+  - apple
+
+brands:
+  apple: [apple, iphone, macbook, ipad]
+  samsung: [samsung, galaxy]
+  oneplus: [oneplus]
+  google: [google, pixel]
+  xiaomi: [xiaomi, redmi]
+  vivo: [vivo]
+  oppo: [oppo]
+  dell: [dell]
+  hp: [hp]
+  lenovo: [lenovo]
+  asus: [asus]
+
+schedule:
+  - "10:00"
+
+details_schedule:
+  day: sun
+  time: "08:00"
+  limit: 30
+
+scrape:
+  headless: true
+  max_results_per_search: 40
+  delay_seconds: [5, 10]
+  scrolls: 2

@@ -1,0 +1,119 @@
+# Client configuration: Cadbury (first client)
+# Nothing Cadbury-specific lives in the code. Add a new client by copying this file.
+
+client_id: cadbury
+display_name: Cadbury (Mondelez India)
+category: chocolate
+
+# Category profile: rules for units, variants and price checks.
+#   grocery     -> pack size in g/ml, price per 100 g, paise auto-detection on
+#   electronics -> price per piece, variant parsing (chip/RAM/storage/colour), no paise detection
+profile: grocery
+
+# Words that mean "this is the category" (used to label search results as related or not)
+category_words: [chocolate, choco, cocoa, wafer, bar, truffle, praline]
+
+# Products we always want highlighted and analysed first ("exact match" in the UI).
+#   match:   phrases that must all appear in the title
+#   exclude: words that mean it is a different variant
+tracked_products:
+  - name: Dairy Milk
+    brand: cadbury
+    match: [dairy milk]
+    exclude: [silk, fruit, nut, roast, almond, crackle, oreo, bubbly, lickables, home treats, caramel, wowie]
+  - name: Dairy Milk Fruit & Nut
+    brand: cadbury
+    match: [dairy milk, fruit]
+    exclude: [silk]
+  - name: Dairy Milk Silk
+    brand: cadbury
+    match: [silk]
+    exclude: [fruit, roast, oreo, bubbly, caramel, hazelnut]
+  - name: 5 Star
+    brand: cadbury
+    match: [5 star]
+    exclude: [oreo, crunchy]
+
+# Search terms. Each returns 20-40 products, which also discovers competitors automatically.
+keywords:
+  - dairy milk
+  - dairy milk fruit and nut
+  - dairy milk silk
+  - 5 star chocolate
+  - chocolate
+  - dark chocolate
+
+platforms:
+  - blinkit
+  - zepto
+  - instamart
+  - bigbasket
+  - amazon
+  - flipkart
+
+# Quick-commerce prices and stock differ by dark store, so we fetch per location.
+# Amazon / Flipkart are fetched once (location "national").
+locations:
+  - name: delhi
+    lat: 28.6315
+    lon: 77.2167
+    pincode: "110001"
+  - name: mumbai
+    lat: 19.0596
+    lon: 72.8295
+    pincode: "400050"
+  - name: bangalore
+    lat: 12.9719
+    lon: 77.6412
+    pincode: "560038"
+  - name: hyderabad
+    lat: 17.4399
+    lon: 78.4983
+    pincode: "500003"
+
+# Brands that belong to this client (marked is_own in the database)
+own_brands:
+  - cadbury
+
+# Brand -> words that identify it in a product title (sub-brands included),
+# so "Dairy Milk 50g" without the word "Cadbury" is still recognised as Cadbury.
+# Unknown brands are still captured (first word of the title) - add them as you find them.
+brands:
+  cadbury: [cadbury, dairy milk, 5 star, fuse, silk, bournville, perk, gems, celebrations, temptations]
+  nestle: [nestle, kitkat, kit kat, munch, milkybar, bar one]
+  amul: [amul]
+  ferrero: [ferrero, ferrero rocher, kinder, nutella, raffaello]
+  mars: [mars, snickers, galaxy, bounty, "m&m's", twix]
+  hershey's: ["hershey's", hersheys, hershey, kisses]
+  lindt: [lindt, excellence]
+  campco: [campco]
+  toblerone: [toblerone]
+  paul and mike: [paul and mike, paul & mike]
+  mason & co: [mason & co, mason and co]
+  smoor: [smoor]
+  pascati: [pascati]
+  lotte: [lotte, choco pie]
+
+# Times (India time) to run search collection every day
+schedule:
+  - "09:00"
+  - "18:00"
+
+# Weekly: product detail pages (net quantity, ingredients, review text) + Open Food Facts
+details_schedule:
+  day: sun
+  time: "07:00"
+  limit: 40          # product pages per platform per week
+
+scrape:
+  headless: true
+  max_results_per_search: 40
+  delay_seconds: [5, 10]   # random polite wait between requests
+  scrolls: 3               # scroll the results page to load more items
+
+# Per-platform options
+platform_options:
+  zepto:
+    price_divisor: auto    # Zepto's API may return prices in paise; auto-detects (grocery only)
+  instamart:
+    price_divisor: auto
