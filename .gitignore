@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
+.coverage
+coverage.xml
+htmlcov/

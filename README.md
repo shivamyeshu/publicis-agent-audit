@@ -1,4 +1,4 @@
-# PriceWatch — Layer 1 (data collection) · v0.2
+# PriceWatch — Layer 1 (data collection) · v0.2.1
 
 Collects **price, MRP, discount, price per 100 g, stock, search rank, sponsored flag, ratings,
 net quantity, ingredients, nutrition and review text** for any product, per city, on a schedule,
@@ -27,7 +27,7 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 python -m playwright install chromium
 python -m pricewatch init-db
-pytest -q                                               # 27 offline tests
+pytest                                                  # 70 unit tests, coverage report (must stay >= 90%)
 ```
 
 ## First run: test each platform with the browser visible
@@ -86,15 +86,29 @@ config (client, profile, tracked products, keywords, platforms, cities)
 * **Suspicious numbers** are flagged, never silently fixed — see `quality`.
 * Hand-check ~20 products against the apps in week 1 and keep the result: Cadbury will ask.
 
-## Important: what is and isn't tested
+## Tests
 
-* 27 offline tests cover normalising, brands, matching (grocery + electronics), relevance labels,
-  tracked products, quality flags, JSON/card extraction, Amazon/Flipkart search parsers, the Amazon
-  product page + reviews parser, Open Food Facts enrichment, and the full pipeline.
-* **The live sites were not reachable from the build environment.** The first real run is yours.
-  Expect small fixes in the **location step** of the quick-commerce adapters (button texts at the top
-  of `pricewatch/adapters/blinkit.py`, `zepto.py`, `instamart.py`, `bigbasket.py`).
-* If a run saves 0 items, open the raw snapshot in `data/raw/...` to see what the page returned.
+Every functionality has unit tests (70 tests, **97% line coverage**, enforced at >= 90%):
+
+| Area | What is tested |
+|---|---|
+| Normalising | pack sizes (g / kg / ml / l, `4 x 50 g`, `pack of 6`), price per 100 g, discount, money parsing |
+| Brands & matching | aliases (`Dairy Milk` -> cadbury), fuzzy matching, variants kept apart, electronics model/chip/RAM/storage |
+| Labels | exact / variant / own / competitor / other, tracked products |
+| Quality | no price, zero price, price above MRP, >80% discount, no pack size, outliers vs history |
+| Extraction | JSON sniffing (nested, paise, duplicates), card text, Amazon + Flipkart search pages, Amazon product page + reviews |
+| Browser flow | every adapter's search with fake Playwright pages: location buttons, pincode fallback, JSON vs DOM path, bot walls |
+| Pipeline | end-to-end storage, retries, errors, blocked runs, skipped locations |
+| Weekly jobs | product-page selection, net quantity, pack conflicts, reviews (no duplicates), Open Food Facts |
+| CLI, scheduler, dashboard | every command; job registration; dashboard renders empty and with data |
+
+Tests use saved sample pages and fake browsers, so they run offline in seconds.
+GitHub Actions (`.github/workflows/tests.yml`) runs them on every push (Python 3.11 and 3.12).
+
+**What the tests cannot prove:** that the live sites still look like the samples. The live sites were not
+reachable from the build environment, so the first real run is yours. Expect small fixes, mainly in the
+**location step** of the quick-commerce adapters (button texts at the top of `pricewatch/adapters/blinkit.py`,
+`zepto.py`, `instamart.py`, `bigbasket.py`). If a run saves 0 items, open the raw snapshot in `data/raw/...`.
 
 ## Staying unblocked (free setup)
 
